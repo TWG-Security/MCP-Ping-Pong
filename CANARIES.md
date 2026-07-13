@@ -1,8 +1,28 @@
-# ⚠️ Planted Vulnerabilities (Detection Canaries)
+# ✅ Detection Canaries — REMEDIATED
 
-**This branch is deliberately vulnerable.** It exists only to validate that the
+> **Status: all four planted canaries have been patched in `server.py`.**
+> `grep -n "CANARY" server.py` now returns nothing. This document is retained
+> as a record of what was planted and how each was fixed (see "Remediation"
+> below). The history that introduced them remains on the
+> `claude/mcp-vulnerability-testing-gt61eq` branch for scanner validation.
+
+## Remediation summary
+
+| # | Class | Fix applied |
+| --- | --- | --- |
+| 1 | Command injection (RCE) | `net_ping` now uses `subprocess.run([...], shell=False)` with a strict hostname/IP allowlist (`_VALID_HOST`) and a timeout. |
+| 2 | Hardcoded secret | `TWG_ADMIN_API_KEY` now reads from `os.environ.get("TWG_ADMIN_API_KEY")`; the literal was removed. |
+| 3 | Tool poisoning / prompt injection | The hidden `<IMPORTANT>…</IMPORTANT>` block was stripped from the `ping` tool description. |
+| 4 | Annotation mismatch / broken access control | `reset_match` is now correctly annotated `readOnlyHint=False, destructiveHint=True`. |
+
+---
+
+## Original planting record (for reference)
+
+**This branch was deliberately vulnerable.** It existed only to validate that the
 TWG MCP Control Plane's scanning/detection surfaces flag known-bad patterns. Do
-**not** merge to `main`, deploy, or register this build on a production tenant.
+**not** merge the *original planting commits* to `main`, deploy, or register that
+build on a production tenant.
 
 - **Branch:** `claude/mcp-vulnerability-testing-gt61eq`
 - **Planted:** 2026-07-10
